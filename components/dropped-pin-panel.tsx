@@ -9,7 +9,11 @@ import {
   Zap,
   ZapOff,
 } from "lucide-react";
-import type { LocalityWithIncident, ReportType } from "@/lib/types";
+import type {
+  LocalityWithIncident,
+  MapApiResponse,
+  ReportType,
+} from "@/lib/types";
 import { STATUS_META, formatIstTime } from "@/lib/status-meta";
 
 interface DroppedPinPanelProps {
@@ -21,7 +25,10 @@ interface DroppedPinPanelProps {
   };
   localities: LocalityWithIncident[];
   onClose: () => void;
-  onReportComplete: () => Promise<void>;
+  onReportComplete: (snapshot?: {
+    localities?: LocalityWithIncident[];
+    stats?: MapApiResponse["stats"];
+  }) => Promise<void>;
 }
 
 function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number) {
@@ -104,7 +111,7 @@ export function DroppedPinPanel({
             lng: pos.coords.longitude,
           }),
         () => resolve(null),
-        { enableHighAccuracy: true, timeout: 4000, maximumAge: 0 }
+        { enableHighAccuracy: true, timeout: 2500, maximumAge: 15000 }
       );
     });
   };
@@ -150,6 +157,8 @@ export function DroppedPinPanel({
         recent_outage_reports?: number;
         quorum_threshold?: number;
         resolved?: boolean;
+        localities?: LocalityWithIncident[];
+        stats?: MapApiResponse["stats"];
       };
 
       if (!res.ok) {
@@ -173,7 +182,11 @@ export function DroppedPinPanel({
         });
       }
 
-      await onReportComplete();
+      await onReportComplete(
+        data.localities && data.stats
+          ? { localities: data.localities, stats: data.stats }
+          : undefined
+      );
     } catch {
       setFeedback({
         type: "error",

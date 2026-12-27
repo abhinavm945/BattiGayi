@@ -112,6 +112,21 @@ function BattiGayiDashboard() {
     }
   }, [watchedIds]);
 
+  const handleReportComplete = useCallback(
+    async (snapshot?: {
+      localities?: LocalityWithIncident[];
+      stats?: MapApiResponse["stats"];
+    }) => {
+      if (snapshot?.localities && snapshot?.stats) {
+        setLocalities(snapshot.localities);
+        setStats(snapshot.stats);
+        return;
+      }
+      await fetchMap();
+    },
+    [fetchMap]
+  );
+
   useEffect(() => {
     fetchMap();
     fetch("/api/weather")
@@ -610,7 +625,7 @@ function BattiGayiDashboard() {
             <LocalityPanel
               selected={selectedLocality}
               onClose={() => setSelectedId(null)}
-              onReportComplete={fetchMap}
+              onReportComplete={handleReportComplete}
               nowMs={nowMs}
               userLocation={userLocation}
               isWatching={watchedIds.includes(selectedLocality.id)}
@@ -622,7 +637,7 @@ function BattiGayiDashboard() {
                 userLocation={userLocation}
                 localities={localities}
                 onClose={() => setUserLocation(null)}
-                onReportComplete={fetchMap}
+                onReportComplete={handleReportComplete}
               />
             )
           )}

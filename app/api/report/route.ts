@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import {
   getActiveIncidentForLocality,
+  getAllLocalitiesWithIncidents,
   getDb,
   setLocalityStatus,
 } from "@/lib/db";
@@ -24,6 +25,19 @@ function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number) {
       Math.cos((lat2 * Math.PI) / 180) *
       Math.sin(dLon / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function buildMapSnapshot() {
+  const localities = getAllLocalitiesWithIncidents();
+  const stats = {
+    total: localities.length,
+    normal: localities.filter((l) => l.current_status === "NORMAL").length,
+    outage: localities.filter((l) => l.current_status === "OUTAGE").length,
+    escalated: localities.filter((l) => l.current_status === "ESCALATED").length,
+    shutdown: localities.filter((l) => l.current_status === "SHUTDOWN").length,
+    dispatched: localities.filter((l) => l.current_status === "DISPATCHED").length,
+  };
+  return { localities, stats, server_time: new Date().toISOString() };
 }
 
 export async function POST(req: NextRequest) {
@@ -212,6 +226,7 @@ export async function POST(req: NextRequest) {
         localized_only: !activeIncident,
         first_report_at: firstReportAt,
         status: activeIncident ? activeIncident.status : locality.current_status,
+        ...buildMapSnapshot(),
       });
     } else {
       // type === "RESTORED"
@@ -263,6 +278,7 @@ export async function POST(req: NextRequest) {
         quorum_threshold: QUORUM_THRESHOLD,
         resolved,
         status: resolved ? "NORMAL" : locality.current_status,
+        ...buildMapSnapshot(),
       });
     }
   } catch (error) {
