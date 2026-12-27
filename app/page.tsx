@@ -509,7 +509,11 @@ function BattiGayiDashboard() {
       </header>
 
       {/* Right-side Floating Circular Action Rail (Snap Map style) */}
-      <div className="absolute right-3.5 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2.5">
+      <div
+        className={`absolute right-3 sm:right-3.5 top-36 sm:top-1/2 sm:-translate-y-1/2 z-20 flex-col gap-2 sm:gap-2.5 ${
+          selectedLocality || userLocation ? "hidden sm:flex" : "flex"
+        }`}
+      >
         <button
           type="button"
           onClick={() =>
