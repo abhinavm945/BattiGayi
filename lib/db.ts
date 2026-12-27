@@ -80,6 +80,11 @@ function initializeDatabase(db: SqliteDatabase) {
       FOREIGN KEY (incident_id) REFERENCES incidents(id)
     );
 
+    CREATE TABLE IF NOT EXISTS app_meta (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+
     CREATE INDEX IF NOT EXISTS idx_incidents_locality_status
       ON incidents(locality_id, status);
     CREATE INDEX IF NOT EXISTS idx_incidents_token
@@ -114,13 +119,21 @@ function initializeDatabase(db: SqliteDatabase) {
     );
   }
 
-  // Seed realistic initial demo incidents if the incidents table is empty
-  const incCountRow = db
-    .prepare("SELECT COUNT(*) as count FROM incidents")
-    .get() as { count: number };
+  // Seed realistic initial demo incidents only once per database file
+  const seededRow = db
+    .prepare("SELECT value FROM app_meta WHERE key = 'initial_demo_seeded'")
+    .get() as { value: string } | undefined;
 
-  if (incCountRow.count === 0) {
-    seedDemoData(db);
+  if (!seededRow) {
+    const incCountRow = db
+      .prepare("SELECT COUNT(*) as count FROM incidents")
+      .get() as { count: number };
+    if (incCountRow.count === 0) {
+      seedDemoData(db);
+    }
+    db.prepare(
+      "INSERT OR REPLACE INTO app_meta (key, value) VALUES ('initial_demo_seeded', '1')"
+    ).run();
   }
 }
 

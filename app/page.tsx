@@ -20,6 +20,7 @@ import type {
 import { STATUS_META } from "@/lib/status-meta";
 import { JammuMap } from "@/components/jammu-map";
 import { LocalityPanel } from "@/components/locality-panel";
+import { DroppedPinPanel } from "@/components/dropped-pin-panel";
 import { NoticeParserModal } from "@/components/notice-parser-modal";
 import { QrModal } from "@/components/qr-modal";
 import { LeaderboardModal } from "@/components/leaderboard-modal";
@@ -147,14 +148,25 @@ function BattiGayiDashboard() {
   const handleToggleDemoData = async () => {
     setTogglingDemo(true);
     try {
-      await fetch("/api/demo/trigger", {
+      const res = await fetch("/api/demo/trigger", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: hasDemoOrActiveData ? "reset" : "seed_demo",
         }),
       });
-      await fetchMap();
+      if (res.ok) {
+        const data = (await res.json()) as {
+          localities?: LocalityWithIncident[];
+          stats?: MapApiResponse["stats"];
+        };
+        if (data.localities && data.stats) {
+          setLocalities(data.localities);
+          setStats(data.stats);
+        } else {
+          await fetchMap();
+        }
+      }
     } finally {
       setTogglingDemo(false);
     }
@@ -176,6 +188,7 @@ function BattiGayiDashboard() {
 
   const setPreciseLocation = useCallback(
     (lat: number, lng: number, label: string, source: "gps" | "manual" = "manual") => {
+      setSelectedId(null);
       setUserLocation({ lat, lng, label, source, ts: Date.now() });
     },
     []
@@ -555,22 +568,33 @@ function BattiGayiDashboard() {
         </div>
       )}
 
-      {/* Selected Locality Floating Dark-Glass Card */}
-      {selectedLocality && (
+      {/* Selected Locality or Dropped Pin Floating Dark-Glass Card */}
+      {(selectedLocality || userLocation) && (
         <div
           className={`absolute left-3 right-3 sm:right-auto sm:left-4 z-30 flex justify-center sm:justify-start ${
             isDemo ? "bottom-40" : "bottom-24"
           }`}
         >
-          <LocalityPanel
-            selected={selectedLocality}
-            onClose={() => setSelectedId(null)}
-            onReportComplete={fetchMap}
-            nowMs={nowMs}
-            userLocation={userLocation}
-            isWatching={watchedIds.includes(selectedLocality.id)}
-            onToggleWatch={handleToggleWatch}
-          />
+          {selectedLocality ? (
+            <LocalityPanel
+              selected={selectedLocality}
+              onClose={() => setSelectedId(null)}
+              onReportComplete={fetchMap}
+              nowMs={nowMs}
+              userLocation={userLocation}
+              isWatching={watchedIds.includes(selectedLocality.id)}
+              onToggleWatch={handleToggleWatch}
+            />
+          ) : (
+            userLocation && (
+              <DroppedPinPanel
+                userLocation={userLocation}
+                localities={localities}
+                onClose={() => setUserLocation(null)}
+                onReportComplete={fetchMap}
+              />
+            )
+          )}
         </div>
       )}
 

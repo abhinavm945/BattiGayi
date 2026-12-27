@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import {
   getActiveIncidentForLocality,
+  getAllLocalitiesWithIncidents,
   getDb,
   resetAllData,
   seedDemoData,
@@ -16,6 +17,19 @@ type DemoAction =
   | "official_shutdown"
   | "seed_demo"
   | "reset";
+
+function buildMapSnapshot() {
+  const localities = getAllLocalitiesWithIncidents();
+  const stats = {
+    total: localities.length,
+    normal: localities.filter((l) => l.current_status === "NORMAL").length,
+    outage: localities.filter((l) => l.current_status === "OUTAGE").length,
+    escalated: localities.filter((l) => l.current_status === "ESCALATED").length,
+    shutdown: localities.filter((l) => l.current_status === "SHUTDOWN").length,
+    dispatched: localities.filter((l) => l.current_status === "DISPATCHED").length,
+  };
+  return { localities, stats, server_time: new Date().toISOString() };
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -37,6 +51,7 @@ export async function POST(req: NextRequest) {
         ok: true,
         action,
         message: "Demo scenarios loaded onto Jammu map.",
+        ...buildMapSnapshot(),
       });
     }
 
@@ -47,6 +62,7 @@ export async function POST(req: NextRequest) {
         ok: true,
         action,
         message: "All Jammu localities reset to NORMAL (Green).",
+        ...buildMapSnapshot(),
       });
     }
 
