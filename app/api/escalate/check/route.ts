@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { runEscalationCheck } from "@/lib/escalation";
 import { broadcastMapUpdate } from "@/lib/realtime";
 
-export async function POST(req: NextRequest) {
+async function handleEscalationCheck(req: NextRequest) {
   try {
-    const baseUrl = req.nextUrl.origin;
+    const baseUrl =
+      process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ||
+      req.nextUrl.origin;
     const escalated = await runEscalationCheck(baseUrl);
     if (escalated.length > 0) {
       broadcastMapUpdate();
@@ -26,4 +28,12 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+export async function POST(req: NextRequest) {
+  return handleEscalationCheck(req);
+}
+
+export async function GET(req: NextRequest) {
+  return handleEscalationCheck(req);
 }

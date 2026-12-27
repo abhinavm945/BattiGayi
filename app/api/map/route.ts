@@ -1,10 +1,33 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getAllLocalitiesWithIncidents } from "@/lib/db";
+import { runEscalationCheck } from "@/lib/escalation";
+import { broadcastMapUpdate } from "@/lib/realtime";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+declare global {
+  // eslint-disable-next-line no-var
+  var __battigayiLastEscCheck: number | undefined;
+}
+
+export async function GET(req: NextRequest) {
   try {
+    // Automatically check and send overdue 60-minute official escalation notices (throttled every 30s)
+    const now = Date.now();
+    if (
+      !global.__battigayiLastEscCheck ||
+      now - global.__battigayiLastEscCheck > 30000
+    ) {
+      global.__battigayiLastEscCheck = now;
+      const baseUrl =
+        process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ||
+        req.nextUrl.origin;
+      const escalated = await runEscalationCheck(baseUrl).catch(() => []);
+      if (escalated.length > 0) {
+        broadcastMapUpdate();
+      }
+    }
+
     const localities = getAllLocalitiesWithIncidents();
 
     const stats = {

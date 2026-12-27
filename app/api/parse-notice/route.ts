@@ -62,6 +62,44 @@ export async function POST(req: NextRequest) {
 
     broadcastMapUpdate();
 
+    // Automatically forward parsed shutdown notice to Telegram / Webhook if configured
+    const tgToken = process.env.TELEGRAM_BOT_TOKEN;
+    const tgChatId = process.env.TELEGRAM_CHAT_ID;
+    if (tgToken && tgChatId) {
+      const msg = [
+        `📢 *JPDCL Scheduled Shutdown Notice*`,
+        `*Areas:* ${parsed.locality_names.join(", ")}`,
+        `*Reason:* ${parsed.reason}`,
+        parsed.etr_label ? `*ETR:* ${parsed.etr_label}` : null,
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: tgChatId,
+          text: msg,
+          parse_mode: "Markdown",
+        }),
+      }).catch(() => {});
+    }
+
+    const webhookUrl = process.env.ESCALATION_WEBHOOK_URL;
+    if (webhookUrl) {
+      fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event: "SHUTDOWN_NOTICE_PARSED",
+          localities: parsed.locality_names,
+          reason: parsed.reason,
+          etr_time: etrTime,
+        }),
+      }).catch(() => {});
+    }
+
     return NextResponse.json({
       ok: true,
       parsed,
