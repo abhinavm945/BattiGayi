@@ -439,7 +439,7 @@ export function JammuMap({
         onClick={handleResetNorth}
         title="Reset map to North Up"
         aria-label="Align map North Up"
-        className="absolute bottom-28 right-3.5 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-slate-900/80 shadow-lg backdrop-blur-md hover:bg-slate-800 active:scale-95 transition-transform cursor-pointer"
+        className="absolute bottom-24 right-3 sm:right-3.5 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-slate-900/80 shadow-lg backdrop-blur-md hover:bg-slate-800 active:scale-95 transition-transform cursor-pointer"
       >
         <svg
           viewBox="0 0 36 36"

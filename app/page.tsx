@@ -294,7 +294,7 @@ function BattiGayiDashboard() {
   );
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#0b1120] select-none">
+    <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#0b1120] select-none">
       {/* Full-bleed Dark Thermal Map */}
       <JammuMap
         localities={filteredLocalities}
@@ -317,11 +317,11 @@ function BattiGayiDashboard() {
       )}
 
       {/* Top Floating Header (Snap Map style) */}
-      <header className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 sm:top-3 sm:left-3 sm:right-3 z-20 flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <header className="pointer-events-none absolute top-2 left-2.5 right-2.5 sm:top-3 sm:left-3 sm:right-3 z-20 flex flex-col gap-1.5 sm:gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
           {/* Left: Brand Pill + Search / Lat,Lng */}
-          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 flex-1 min-w-[200px] max-w-md">
-            <div className="flex items-center gap-2 rounded-full border border-white/15 bg-slate-900/90 px-2.5 sm:px-3.5 py-1.5 text-white shadow-xl backdrop-blur-md shrink-0">
+          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 max-w-md">
+            <div className="flex items-center gap-2 rounded-full border border-white/15 bg-slate-900/90 px-2 sm:px-3.5 py-1.5 text-white shadow-xl backdrop-blur-md shrink-0">
               <div className="flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full bg-amber-400 text-slate-950">
                 <Zap className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-slate-950" />
               </div>
@@ -335,10 +335,10 @@ function BattiGayiDashboard() {
               </div>
             </div>
 
-            <div className="relative flex-1 min-w-[140px] max-w-xs">
+            <div className="relative flex-1 min-w-0 max-w-xs">
               <form
                 onSubmit={handleSearchSubmit}
-                className="flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-900/90 px-3 py-1.5 text-white shadow-xl backdrop-blur-md"
+                className="flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-900/90 px-2.5 sm:px-3 py-1.5 text-white shadow-xl backdrop-blur-md"
               >
                 <Search className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                 <input
@@ -346,7 +346,7 @@ function BattiGayiDashboard() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Area or 32.72, 74.85"
-                  className="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none"
+                  className="w-full min-w-0 bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none"
                 />
                 {searching && (
                   <span className="text-[10px] text-cyan-300">...</span>
@@ -584,7 +584,7 @@ function BattiGayiDashboard() {
       {!selectedLocality && !userLocation && (
         <div
           className={`sm:hidden fixed left-1/2 -translate-x-1/2 z-30 ${
-            isDemo ? "bottom-40" : "bottom-24"
+            isDemo ? "bottom-36" : "bottom-22"
           }`}
         >
           <button
@@ -631,8 +631,8 @@ function BattiGayiDashboard() {
 
       {/* Bottom Horizontal Locality Strip (Snap Map avatar rail) */}
       <div
-        className={`absolute left-0 right-0 z-20 px-3 flex items-center gap-2.5 overflow-x-auto pb-1 ${
-          isDemo ? "bottom-20" : "bottom-3"
+        className={`absolute left-0 right-0 z-20 px-3 flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar ${
+          isDemo ? "bottom-16" : "bottom-2"
         }`}
       >
         {localities.map((loc) => {
