@@ -24,7 +24,9 @@ const { DatabaseSync } = eval("require")("node:sqlite") as {
   DatabaseSync: new (path: string) => SqliteDatabase;
 };
 
-const DB_PATH = path.join(process.cwd(), "battigayi.db");
+const DB_PATH = process.env.VERCEL
+  ? "/tmp/battigayi.db"
+  : path.join(process.cwd(), "battigayi.db");
 
 declare global {
   // eslint-disable-next-line no-var
