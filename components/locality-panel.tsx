@@ -211,7 +211,7 @@ export function LocalityPanel({
         </button>
       </div>
 
-      <div className="p-4 space-y-3 max-h-[55vh] overflow-y-auto">
+      <div className="p-4 space-y-3 max-h-[38vh] sm:max-h-[48vh] overflow-y-auto">
         {selected.current_status === "NORMAL" &&
           selected.recent_outage_reports > 0 && (
             <div className="rounded-2xl border border-orange-400/30 bg-orange-500/15 p-3 text-xs text-orange-100 space-y-1.5">
@@ -371,45 +371,6 @@ export function LocalityPanel({
           </div>
         )}
 
-        {/* One-Tap Citizen Reporting */}
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            disabled={submitting !== null}
-            onClick={() => handleReport("OUTAGE")}
-            className="flex flex-col items-center justify-center gap-0.5 rounded-2xl bg-red-600 px-3 py-2.5 text-white font-bold shadow-lg hover:bg-red-500 active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
-          >
-            <ZapOff className="h-4 w-4" />
-            <span className="text-xs">
-              {submitting === "OUTAGE" ? "Sending..." : "Light Gayi ⚡"}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            disabled={submitting !== null}
-            onClick={() => handleReport("RESTORED")}
-            className="flex flex-col items-center justify-center gap-0.5 rounded-2xl bg-emerald-600 px-3 py-2.5 text-white font-bold shadow-lg hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
-          >
-            <Zap className="h-4 w-4" />
-            <span className="text-xs">
-              {submitting === "RESTORED" ? "Sending..." : "Light Aa Gayi ✅"}
-            </span>
-          </button>
-        </div>
-
-        {feedback && (
-          <div
-            className={`rounded-xl px-3 py-2 text-[11px] font-medium ${
-              feedback.type === "success"
-                ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/30"
-                : "bg-red-500/20 text-red-200 border border-red-400/30"
-            }`}
-          >
-            {feedback.text}
-          </div>
-        )}
-
         <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 flex items-center justify-between text-[11px]">
           <span className="text-slate-400">Logged Outage History</span>
           <span className="font-bold text-slate-200">
@@ -474,6 +435,47 @@ export function LocalityPanel({
                 </div>
               )}
             </div>
+          </div>
+        )}
+      </div>
+
+      {/* Pinned One-Tap Citizen Reporting (Always visible on mobile) */}
+      <div className="border-t border-white/10 bg-slate-950/60 p-3 space-y-2">
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={submitting !== null}
+            onClick={() => handleReport("OUTAGE")}
+            className="flex items-center justify-center gap-1.5 rounded-2xl bg-red-600 px-3 py-3 text-white font-bold shadow-lg hover:bg-red-500 active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
+          >
+            <ZapOff className="h-4 w-4" />
+            <span className="text-xs">
+              {submitting === "OUTAGE" ? "Sending..." : "Light Gayi ⚡"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            disabled={submitting !== null}
+            onClick={() => handleReport("RESTORED")}
+            className="flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 px-3 py-3 text-white font-bold shadow-lg hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
+          >
+            <Zap className="h-4 w-4" />
+            <span className="text-xs">
+              {submitting === "RESTORED" ? "Sending..." : "Light Aa Gayi ✅"}
+            </span>
+          </button>
+        </div>
+
+        {feedback && (
+          <div
+            className={`rounded-xl px-3 py-2 text-[11px] font-medium ${
+              feedback.type === "success"
+                ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/30"
+                : "bg-red-500/20 text-red-200 border border-red-400/30"
+            }`}
+          >
+            {feedback.text}
           </div>
         )}
       </div>
